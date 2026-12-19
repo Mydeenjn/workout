@@ -81,7 +81,7 @@ fullstretch:two({ep:[1,0,0]},{h:[.14,1.95,0]},{p:[.9,-.16],t:128,h:[.14,.14,.2]}
 'st-chest':two({ep:[.2,-1,0],h:[.5,1.62,.1]},{p:[.92,0],h:[.5,1.62,.18]},{p:[.92,.06],h:[.52,1.62,-.14]},{bx:[[.62,1,-.02,.06,2,.1],[-.62,1,-.02,.06,2,.1]]}),
 'st-sh':two({},{h:[.1,1.4,.5],hl:[-.24,.87,.05]},{h:[-.34,1.4,.28],hl:[.02,1.36,.36],ep:[0,-1,.6]}),
 nerkaal:kick([.11,1.62,.46]),konkaal:kick([-.28,1.56,.48]),
-veethukaal:{...kick([.72,1.05,.4],[.05,1.62,.5],[-.45,1.1,.6],[.11,.1,.15]),loop:1},akamkaal:{...kick([-.42,1.05,.6],[.05,1.62,.5],[.74,1.05,.35],[.2,.1,0]),loop:1},
+akamkaal:{...kick([.72,1.05,.4],[.05,1.62,.5],[-.45,1.1,.6],[.11,.1,.15]),loop:1},veethukaal:{...kick([-.42,1.05,.6],[.05,1.62,.5],[.74,1.05,.35],[.2,.1,0]),loop:1},
 duck:{k:[P({p:[.36,0],t:14,f:[.16,.07,.28],fl:[-.16,.1,-.08],h:[.2,.95,.25],ep:[1,-1,0],kp:[.4,.2,1]}),P({p:[.36,0],t:14,f:[.16,.1,-.08],fl:[-.16,.07,.28],h:[.2,.95,.25],ep:[1,-1,0],kp:[.4,.2,1]})],ms:600},
 frogjump:{k:[P({p:[.36,-.1],t:40,f:[.2,.07,0],kp:[.6,.2,1],h:[.1,.2,.35],ep:[1,0,0]}),P({p:[1.14,.1],f:[.13,.3,-.02],o:[0,-.8,.5],h:[.2,1.9,.25],ep:[1,0,0]})],ms:520},
 lizard:{k:[P({p:[.24,0],t:86,h:[.3,.05,.85],hl:[-.34,.05,.42],ep:[1,.5,-.3],f:[.14,.1,-.8],fl:[-.42,.1,-.2],kp:[1,0,.3],o:[0,-1,.3]}),P({p:[.24,0],t:86,h:[.34,.05,.42],hl:[-.3,.05,.85],ep:[1,.5,-.3],f:[.42,.1,-.2],fl:[-.14,.1,-.8],kp:[1,0,.3],o:[0,-1,.3]})],ms:900},
@@ -91,6 +91,9 @@ sidekick:{k:[P(guard,{f:[.14,.07,0],fl:[-.11,.07,0]}),P(guard,{f:[.2,.72,.16],fl
 L.revwristcurl=L.wristcurl;L.revpreacher=L.preacher;L.revtriceps=L.triceps;L['st-hip']=L.hip;L.walk235=L.walk;
 L.thirichukaal={k:[...L.nerkaal.k,{...L.nerkaal.k[0],y:180},{...L.nerkaal.k[1],y:180},{...L.nerkaal.k[0],y:360}],loop:1};
 L.iruthikaal={k:[...L.nerkaal.k,P({p:[.22,-.18],t:18,f:[.12,.1,.64],o:[0,1,.2],fl:[-.16,.07,.02],kpl:[-.4,1,.6],kp:[0,1,0],h:[.2,.8,.45],hl:[-.2,.8,.45],ep:[1,0,0]}),P()],loop:1};
+const turn=k=>k.map(q=>({...q,y:180})),swap=q=>({...q,f:mx(q.fl),fl:mx(q.f)}),SPL=P({p:[.16,0],t:6,f:[.11,.06,.84],fl:[-.11,.06,-.84],o:[0,1,.2],ol:[0,0,-1],kp:[0,1,.1],kpl:[0,-1,.3],h:[.3,.06,.12],hl:[-.3,.06,.12],ep:[1,0,0]});
+L.nerkonveethu={k:[...L.nerkaal.k,...L.konkaal.k,...L.veethukaal.k],loop:1};L.pakarchakaal={k:[...L.nerkaal.k,...L.nerkaal.k.map(swap)],loop:1};
+L.thirinjuiruthi={k:[...L.iruthikaal.k,...turn(L.iruthikaal.k)],loop:1};L.soochikaal={k:[...L.nerkaal.k,SPL,P()],loop:1};L.thirinjusoochi={k:[...L.soochikaal.k,...turn(L.soochikaal.k)],loop:1};
 const HOT={chest:['pec'],back:['lat'],abs:['abd'],biceps:['ua'],triceps:['ua'],forearms:['fa'],shoulders:['del'],legs:['th']};
 // ---- maths: pose to joints
 function mixv(a,b,u){if(typeof a==='number'||typeof b==='number')return(a||0)+((b||0)-(a||0))*u;if(!a||!b)return u<.5?a:b;return a.map((v,i)=>v+(b[i]-v)*u)}
