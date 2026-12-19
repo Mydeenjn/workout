@@ -36,14 +36,43 @@ h1{font-size:34px;line-height:1.05;font-weight:800;margin-top:12px}
 nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}nav .wrap{display:flex;gap:4px}
 nav button{flex:1;background:none;border-radius:0;border-bottom:4px solid transparent;font-weight:600}nav [aria-pressed=true]{border-color:var(--link);color:var(--link)}
 </style>
+<style>
+#gate{min-height:100vh;background:var(--bg)}#gate .bar{background:var(--red);color:#fff;padding:30px 0 24px}#gate .bar h1{margin:0}#gate .bar p{margin-top:6px}
+#gate .wrap{max-width:480px}.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:20px 0 4px}.seg [aria-pressed=true]{background:var(--go);color:#1d1310;font-weight:600}
+form.f{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:16px}form.f label{display:block;font-weight:600;font-size:15px}form.f .w{grid-column:1/-1}form.f input{text-align:left;padding:0 12px;margin-top:4px;font-weight:400}
+form.f .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;font-size:16px}form.f .ck input{width:24px;height:24px;margin:0;accent-color:var(--red)}
+form.f small{display:block;font-weight:400;color:var(--soft);font-size:14px;margin-top:3px}.err{color:var(--link);font-weight:600;min-height:22px}.big.go{min-height:52px;font-size:18px}
+.pw{position:relative}.pw button{position:absolute;right:4px;top:8px;min-height:38px;padding:0 12px;font-size:14px;background:var(--bg)}
+#weigh,#edit{width:min(440px,calc(100% - 24px));height:fit-content;max-height:calc(100% - 24px);margin:auto;border-radius:16px;padding:22px 20px}#weigh::backdrop,#edit::backdrop{background:rgb(0 0 0/.6)}
+.kg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}.kg div{background:var(--field);border-radius:10px;padding:10px 12px}.kg b{display:block;font-size:24px;line-height:1.15}
+.gb{height:14px;border-radius:7px;background:var(--field);overflow:hidden;border:1px solid var(--line)}.gb i{display:block;height:100%;background:var(--go)}.win{background:var(--go);color:#1d1310;border-radius:12px;padding:14px;margin:14px 0}.win button{background:#1d1310;color:#fff;padding:0 16px;margin-top:10px}
+.late{color:var(--link);font-weight:600}
+</style>
+<div id="gate"><div class="bar"><div class="wrap"><h1>Workout tracker</h1><p id="gmsg" role="status">Opening…</p></div></div><div class="wrap" id="gbox" style="padding-bottom:50px" hidden>
+ <div class="seg" id="seg"><button data-m="in" aria-pressed="true">Sign in</button><button data-m="up" aria-pressed="false">New account</button></div>
+ <form class="f" id="fin" autocomplete="on"><label class="w">Username<input id="iu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
+  <label class="w">Password<span class="pw" style="display:block"><input id="ip" name="password" type="password" autocomplete="current-password" required><button type="button" data-eye="ip">Show</button></span></label>
+  <label class="w ck"><input type="checkbox" id="ir" checked>Remember me on this phone</label>
+  <p class="w err" id="ie" role="alert"></p><button class="w big go" id="igo">Sign in</button><p class="w soft">Forgot your password? Ask the team owner to reset it. Your progress is kept.</p></form>
+ <form class="f" id="fup" autocomplete="on" hidden>
+  <label>First name<input id="uf" autocomplete="given-name" maxlength="30" required></label><label>Last name<input id="ul" autocomplete="family-name" maxlength="30" required></label>
+  <label class="w" data-acc>Username<input id="uu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"><small>3 to 20 letters, numbers or _</small></label>
+  <label class="w" data-acc>Password<span class="pw" style="display:block"><input id="up" name="password" type="password" autocomplete="new-password"><button type="button" data-eye="up">Show</button></span><small>At least 8 characters. Do not use your email or bank password.</small></label>
+  <label>Age<input id="ua" inputmode="numeric" maxlength="3" required></label><label>Height, cm<input id="uh" inputmode="decimal" maxlength="5" required></label>
+  <label>Weight now, kg<input id="uw" inputmode="decimal" maxlength="5" required></label><label>Target weight, kg<input id="ut" inputmode="decimal" maxlength="5" required></label>
+  <label class="w ck" data-acc><input type="checkbox" id="ur" checked>Remember me on this phone</label>
+  <p class="w soft">The team owner can see your name, age, height, weight, target and workouts. Other members cannot. Your daily notes stay private.</p>
+  <p class="w err" id="ue" role="alert"></p><button class="w big go" id="ugo">Create account</button><button type="button" class="w" id="uout" hidden>Sign out</button></form>
+</div></div>
+<div id="app" hidden>
 <header><div class="wrap">
  <div class="top"><span id="when"></span><div id="nav"><button id="prev" aria-label="Previous week">‹</button><button id="today">Today</button><button id="next" aria-label="Next week">›</button></div></div>
  <div id="whose" hidden><span id="whon"></span><button id="mine">Back to mine</button></div>
  <h1 id="title">Workout tracker</h1>
  <div id="week"></div>
- <p id="save" role="status">Opening your log…</p>
+ <p id="save" role="status"></p>
 </div></header>
-<nav><div class="wrap"><button data-t="log" aria-pressed="true">Workout</button><button data-t="team" aria-pressed="false" hidden>Team</button><button data-t="prog" aria-pressed="false">Progress</button><button data-t="body" aria-pressed="false">Body</button></div></nav>
+<nav><div class="wrap"><button data-t="log" aria-pressed="true">Workout</button><button data-t="team" aria-pressed="false" hidden>Team progress</button><button data-t="prog" aria-pressed="false">Progress</button><button data-t="body" aria-pressed="false">Body</button></div></nav>
 <style>
 #log article{padding:18px 0;border-bottom:1px solid var(--line)}
 .hd{display:flex;justify-content:space-between;gap:12px;align-items:start}.hd span{flex:none;font-weight:600;font-size:15px}
@@ -64,20 +93,23 @@ section{padding-top:20px}
 input:disabled,textarea:disabled{opacity:.75}.tick:disabled{cursor:default}
 </style>
 <main class="wrap">
-<section id="join" hidden><h2>Join the team</h2><p class="soft">Your name shows beside your workouts so the team can see your progress.</p><div class="name"><input id="jname" maxlength="30" autocomplete="name" aria-label="Your name" placeholder="Your name"><button id="jgo" class="go">Join</button></div></section>
 <section id="log" style="padding-top:0"></section>
 <section id="prog" hidden><h2>Strength progress</h2><p class="soft" id="tot"></p>
  <label class="soft" for="pick" style="display:block;margin-top:14px">Exercise</label><select id="pick" style="width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px"></select>
  <div id="chart1"></div><div id="hist"></div>
- <h3 style="margin-top:28px">Copy log</h3><p class="soft">Copy every set of the open log as text. You can paste it into Excel, Google Sheets or a note.</p><div class="act"><button id="copy">Copy this log</button></div><textarea id="dump" hidden readonly aria-label="All data"></textarea><h3 style="margin-top:26px">Backup</h3><p class="soft">Your log lives only on this phone. Save a backup file now and then.</p><div class="act"><button id="bk">Save backup</button><label class="btn">Restore backup<input type="file" id="rs" accept="application/json,.json"></label></div><p class="soft" id="bkn" role="status" style="margin-top:8px"></p></section>
-<section id="team" hidden><h2>Team this week</h2><p class="soft" id="trange"></p><div id="list"></div>
- <div id="addbox" hidden><h3 style="margin-top:26px">Add a person</h3><p class="soft">For someone without a Claude account. You log their sets for them.</p><div class="name"><input id="aname" maxlength="30" autocomplete="off" aria-label="Name of the person to add" placeholder="Name"><button id="ago" class="go">Add</button></div></div>
- <div id="mebox" hidden><h3 style="margin-top:26px">My name</h3><div class="name"><input id="myname" maxlength="30" autocomplete="name" aria-label="My name"><button id="mgo" class="go">Save</button></div></div>
+ <h3 style="margin-top:28px">Copy log</h3><p class="soft">Copy every set of the open log as text. You can paste it into Excel, Google Sheets or a note.</p><div class="act"><button id="copy">Copy this log</button></div><textarea id="dump" hidden readonly aria-label="All data"></textarea></section>
+<section id="team" hidden><h2>Team progress</h2><p class="soft" id="trange"></p><div id="list"></div>
+ <h3 style="margin-top:26px">Invite a member</h3><p class="soft">Send this link. They press New account and fill in their details.</p><div class="act"><button id="inv">Copy invite link</button></div><textarea id="dump3" hidden readonly aria-label="Invite link"></textarea>
  <h3 style="margin-top:26px">Send to a group chat</h3><p class="soft">Copy as text and paste it into WhatsApp.</p><div class="act"><button id="cplan">Copy weekly schedule</button><button id="cteam">Copy team progress</button></div><textarea id="dump2" hidden readonly aria-label="Text to copy"></textarea></section>
-<section id="body" hidden><h2>Weight and waist</h2><p style="font-weight:600">Only you can see this tab.</p><p class="soft" id="bday"></p>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 22px"><label>Weight, kg<input id="bw" inputmode="decimal" autocomplete="off"></label><label>Waist, cm<input id="waist" inputmode="decimal" autocomplete="off"></label></div>
- <h3>Weight over time</h3><p class="soft" id="goal" hidden></p><div id="chart2"></div><div id="bhist"></div></section>
+<section id="body" hidden><h2 id="bt">My goal</h2><div id="gcard"></div>
+ <div id="bedit"><p class="soft" id="bday" style="margin-top:22px"></p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 22px"><label>Weight, kg<input id="bw" inputmode="decimal" autocomplete="off"></label><label>Waist, cm<input id="waist" inputmode="decimal" autocomplete="off"></label></div></div>
+ <h3 style="margin-top:22px">Weight over time</h3><div id="chart2"></div><div id="bhist"></div>
+ <div id="acct"><h3 style="margin-top:28px">My account</h3><p class="soft" id="acn"></p><div class="act"><button id="med">Edit details or target</button><button id="out">Sign out</button></div></div></section>
 </main>
+</div>
+<dialog id="weigh" aria-labelledby="wt"><form id="wf"><h2 id="wt">Time to weigh in</h2><p id="wp" style="margin:10px 0 14px"></p><label style="font-weight:600">Weight now, kg<input id="wv" inputmode="decimal" autocomplete="off" maxlength="5"></label><p class="err" id="we" role="alert" style="margin-top:6px"></p><div class="act"><button class="go" style="flex:1">Save weight</button><button type="button" id="wskip">Skip today</button></div></form></dialog>
+<dialog id="edit" aria-labelledby="et"><form class="f" id="ef" style="margin:0"><h2 class="w" id="et">My details</h2><label>First name<input id="ef1" maxlength="30"></label><label>Last name<input id="ef2" maxlength="30"></label><label>Age<input id="ef3" inputmode="numeric" maxlength="3"></label><label>Height, cm<input id="ef4" inputmode="decimal" maxlength="5"></label><label class="w">Target weight, kg<input id="ef5" inputmode="decimal" maxlength="5"></label><p class="w err" id="ee" role="alert"></p><button class="go">Save</button><button type="button" id="ex">Cancel</button></form></dialog>
 <style>
 #rest{position:fixed;inset:auto 0 0;background:#1d1310;color:#fff;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
 #rest .wrap{display:flex;align-items:center;gap:10px}#rest b{font-size:32px;line-height:1;flex:1;font-variant-numeric:tabular-nums}#rest button{background:rgb(255 255 255/.16);color:#fff;padding:0 16px}
@@ -102,6 +134,7 @@ dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-hei
 <dialog id="pick15" aria-labelledby="pt"><div id="ptop"><div class="wrap"><div><h2 id="pt">Menu</h2><p id="pn" role="status"></p></div><button id="pdone">Done</button></div></div><div class="wrap" id="plist"></div></dialog>
 <div id="rest" hidden><div class="wrap"><b id="clock"></b><button id="more">+15 s</button><button id="stop">Stop</button></div></div>
 <script src="guide.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -221,31 +254,30 @@ const plan=(k,p=who)=>{const g=D(k).getDay(),w=weekNo(k,p);return PLAN[g][1].fla
 const UNIT={kg:'reps',reps:'reps',sec:'sec',min:'min',m:'m'};
 // ---- data
 let db=null,uid=null,priv=null,admin=false,joined=false,denied=false,SRV={},pend={},okay={},subs={},busy=false,timer,cur=key(new Date()),tab='log',shown='';
-// Everyone's sets: people/<id>/days/<date>, except the first log, which stays in days/<date>. Body data and notes: data/users/<id>/<date>.
-const base=p=>people[p]?.root?'days':`people/${p}/days`,dp=(k,p=who)=>base(p)+'/'+k,pp=k=>`data/users/${priv||'local'}/${k}`;
+// Sets: users/<username>/days/<date>. Private notes: users/<username>/notes/<date>. Details and weights: users/<username>.
+const base=p=>`users/${p}/days`,dp=(k,p=who)=>base(p)+'/'+k,np=k=>`users/${uid}/notes/${k}`;
 try{myPicks=okPicks(JSON.parse(localStorage.getItem('wk-picks')||'null'))}catch{}
-try{pend=JSON.parse(localStorage.getItem('wk-pend2')||'{}');const o=JSON.parse(localStorage.getItem('wk-pend')||'{}');for(const[k,v]of Object.entries(o)){const{bw,waist,note,ex}=v,b={};if(bw!==undefined)b.bw=bw;if(waist!==undefined)b.waist=waist;if(note!==undefined)b.note=note;if(ex&&Object.keys(ex).length)pend['people/local/days/'+k]={ex};if(Object.keys(b).length)pend['data/users/local/'+k]=b}localStorage.setItem('wk-pend2',JSON.stringify(pend));localStorage.removeItem('wk-pend')}catch{}
+try{pend=JSON.parse(localStorage.getItem('wk-pend2')||'{}')||{}}catch{}
 const keep=()=>{try{localStorage.setItem('wk-pend2',JSON.stringify(pend))}catch{}};
-const mix=(a={},b={})=>({...a,...b,ex:{...a.ex,...b.ex}}),view=(k,p=who)=>mix(SRV[dp(k,p)],pend[dp(k,p)]),pview=k=>({...SRV[pp(k)],...pend[pp(k)]});
+const mix=(a={},b={})=>({...a,...b,ex:{...a.ex,...b.ex}}),view=(k,p=who)=>mix(SRV[dp(k,p)],pend[dp(k,p)]),noteOf=k=>({...SRV[np(k)],...pend[np(k)]}).note||'',pview=(k,p=who)=>({bw:people[p]?.weights?.[k],waist:people[p]?.waists?.[k]});
 const under=b=>[...new Set([...Object.keys(SRV),...Object.keys(pend)].filter(x=>x.startsWith(b+'/')&&x.split('/').length===b.split('/').length+1).map(x=>x.split('/').pop()))].sort();
-const dates=(p=who)=>under(base(p)),pdates=()=>under(`data/users/${priv||'local'}`);
+const dates=(p=who)=>under(base(p)),pdates=(p=who)=>[...new Set([...Object.keys(people[p]?.weights||{}),...Object.keys(people[p]?.waists||{})])].sort();
 const N=v=>typeof v==='number'&&isFinite(v)?v:undefined,isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k);
 function clean(d){const ex={};for(const[i,a]of Object.entries(d.ex||{}))if(Array.isArray(a))ex[i]=a.slice(0,12).map(y=>{const o={},w=N(y?.w),r=N(y?.r);if(w!==undefined)o.w=w;if(r!==undefined)o.r=r;if(y?.d)o.d=true;return o});return{ex}}
-const say=t=>$('save').textContent=t,canLog=()=>who==='local'||who===uid||admin;
-const NO='You can look, but not save. Ask the owner to share this page with you as Contributor.';
-function put(path,p,body){pend[path]=body?{...pend[path],...p}:mix(pend[path],p);keep();if(denied)return say(NO);say(!db?'Saved on this phone':path.includes('/local/')?'Enter your name to save this to the team':'Saving…');clearTimeout(timer);timer=setTimeout(flush,700)}
-async function flush(){if(!db||busy||denied)return;busy=true;let bad=0;
- try{for(const k of Object.keys(pend)){const b=k.slice(0,k.lastIndexOf('/'));if(k.includes('/local/')||!okay[b])continue;
-   const sent=JSON.stringify(pend[k]),day=k.split('/').pop(),pv=b.startsWith('data/'),doc={...(pv?{...SRV[k],...pend[k]}:mix(SRV[k],pend[k])),date:day};
-   await db.doc(k).set(JSON.parse(JSON.stringify(doc)));SRV[k]=doc;if(JSON.stringify(pend[k])===sent)delete pend[k];keep()}}
- catch(e){bad=1;if(e&&e.code==='invalid_argument'){denied=true;say(NO)}else{say(e&&e.code==='quota_exceeded'?'Storage is full, so this was not saved.':'Not saved yet. Kept on this phone, trying again.');timer=setTimeout(flush,8000)}}
- busy=false;if(!bad){const left=Object.keys(pend);if(!left.length)say('All saved');else if(left.some(k=>!k.includes('/local/')))timer=setTimeout(flush,900)}}
+const say=t=>$('save').textContent=t,canLog=()=>who===uid;
+function put(path,p,body){pend[path]=body?{...pend[path],...p}:mix(pend[path],p);keep();say(navigator.onLine?'Saving…':'No internet. Kept on this phone.');clearTimeout(timer);timer=setTimeout(flush,700)}
+async function flush(){if(!db||busy||!navigator.onLine)return;busy=true;let bad=0;const mine=k=>k.startsWith(`users/${uid}/`);
+ try{for(const k of Object.keys(pend).filter(mine)){const b=k.slice(0,k.lastIndexOf('/'));if(!okay[b])continue;
+   const sent=JSON.stringify(pend[k]),doc={...(b.endsWith('/notes')?{note:pend[k].note||''}:mix(SRV[k],pend[k])),date:k.split('/').pop()};
+   await db.set(k,JSON.parse(JSON.stringify(doc)));SRV[k]=doc;if(JSON.stringify(pend[k])===sent)delete pend[k];keep()}}
+ catch{bad=1;say('Not saved yet. Kept on this phone, trying again.');timer=setTimeout(flush,8000)}
+ busy=false;if(!bad){if(!Object.keys(pend).some(mine))say('All saved');else timer=setTimeout(flush,900)}}
 addEventListener('online',flush);
 // ---- workout tab
 const good=s=>s.filter(x=>x.d),sets=(k,x)=>{const s=view(k).ex[x.id];return s?s.map(y=>({...y})):Array.from({length:x.s},()=>({}))};
 const last=(id,k)=>{for(const d of dates().reverse())if(d<k){const s=good(view(d).ex[id]||[]);if(s.length)return{d,s}}return null};
 const txt=(x,s)=>x.k==='kg'?s.map(y=>(y.w!=null?y.w+' kg x ':'')+(y.r??'?')+(y.w==null?' reps':'')).join(', '):s.map(y=>y.r).join(', ')+' '+UNIT[x.k];
-const planner=()=>who==='local'?!joined&&!db:!!people[who]?.root;
+const planner=()=>who===uid&&admin;
 const guess=(x,l,i)=>{const p=l&&(l.s[i]||l.s[l.s.length-1]);return{w:p?p.w:!planner()?null:x.id==='legpress'?70+10*Math.min(i,3):x.kg,r:p&&p.r!=null?p.r:x.t}};
 const part=(x,k,p)=>{const s=view(k,p).ex[x.id]||[{}];return Math.min(1,good(s).length/Math.max(s.length,view(k,p).ex[x.id]?0:x.s))};
 const groups=k=>PLAN[D(k).getDay()][1].filter(x=>typeof x==='string'&&x[0]==='@').map(x=>x.slice(1));
@@ -287,16 +319,16 @@ function card(x){const ro=canLog()?'':'disabled';const s=sets(cur,x),l=last(x.id
  s.map((y,i)=>{const g=guess(x,l,i),f=(a,v,ph,u)=>`<label><input id="${x.id}-${i}-${a}" data-i="${i}" data-f="${a}" ${ro} inputmode="decimal" autocomplete="off" aria-label="${x.n} set ${i+1} ${u}" value="${esc(v??'')}" placeholder="${esc(ph??'')}"><span>${u}</span></label>`;
  return`<div class="set ${x.k==='kg'?'':'one'}"><span class="soft">${s.length>1?'Set '+(i+1):'Done'}</span>${x.k==='kg'?f('w',y.w,g.w,'kg'):''}${f('r',y.r,g.r,UNIT[x.k])}<button ${ro} class="tick" data-i="${i}" aria-pressed="${!!y.d}" aria-label="${x.n} set ${i+1} done">${ok}</button></div>`}).join('')+
  (x.g&&canLog()?`<button class="not" data-not="${x.id}" ${n?'hidden':''}>Not today</button>`:'')+`<details><summary>How to do it</summary><p>${x.how}</p><p><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}">Watch video examples</a></p>${x.src?`<p><a target="_blank" rel="noopener" href="${x.src}">Written guide: Muscle & Strength</a></p>`:""}${ro?'':'<div class="act"><button data-a="1">Add a set</button><button data-a="-1">Remove last set</button></div>'}</details></article>`}
-function head(){const g=D(cur).getDay(),sat=add(cur,-g);$('when').textContent=fmt(cur,{weekday:'long',day:'numeric',month:'long'});$('title').textContent=PLAN[g][0];const other=who!=='local'&&who!==uid;$('whose').hidden=!other;$('mine').hidden=!joined;$('whon').textContent=other?nm(who)+(canLog()?': you are logging for them':': view only'):'';
+function head(){const g=D(cur).getDay(),sat=add(cur,-g);$('when').textContent=fmt(cur,{weekday:'long',day:'numeric',month:'long'});$('title').textContent=PLAN[g][0];const other=who!==uid;$('whose').hidden=!other;$('whon').textContent=other?nm(who)+': view only':'';
  $('week').innerHTML=Array.from({length:7},(_,i)=>{const k=add(sat,i);return`<button data-k="${k}" aria-pressed="${k===cur}" aria-label="${fmt(k,{weekday:'long',day:'numeric',month:'long'})}, ${Math.round(pc(k)*100)}% done">${fmt(k,{weekday:'short'})}<b>${D(k).getDate()}</b><i style="--p:${pc(k)*100}%"></i></button>`}).join('')}
-function draw(){shown=stamp();stopVideo();if(gid&&(tab!=='log'||!plan(cur).some(x=>x.id===gid)))gid='';if(tab==='body'&&!(priv||!db))tab='log';document.querySelector('nav [data-t=body]').hidden=!(priv||!db);head();$('join').hidden=!(db&&okay.people&&!joined&&uid);for(const t of['log','team','prog','body'])$(t).hidden=t!==tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
- if(tab==='log')$('log').innerHTML=dayHtml()+(who!=='local'&&who!==uid||!(priv||!db)?'':`<article><label for="note"><h3>Note for the day</h3><span class="soft">Only you can see this.</span></label><textarea id="note" style="margin-top:8px" placeholder="Energy, pain, anything to remember">${esc(pview(cur).note||'')}</textarea></article>`);
+function draw(){shown=stamp();stopVideo();if(gid&&(tab!=='log'||!plan(cur).some(x=>x.id===gid)))gid='';if(tab==='team'&&!admin)tab='log';document.querySelector('nav [data-t=team]').hidden=!admin;head();for(const t of['log','team','prog','body'])$(t).hidden=t!==tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+ if(tab==='log')$('log').innerHTML=dayHtml()+(who!==uid?'':`<article><label for="note"><h3>Note for the day</h3><span class="soft">Only you can see this.</span></label><textarea id="note" style="margin-top:8px" placeholder="Energy, pain, anything to remember">${esc(noteOf(cur))}</textarea></article>`);
   if(tab==='log'&&gid){startSpin();startVideo()}else stopVideo();if(tab==='team')team();
  if(tab==='prog')prog();if(tab==='body')body()}
 const num=v=>{const n=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[,٫]/,'.'));return isFinite(n)&&n>=0?Math.min(n,9999):null};
 const exOf=e=>{const a=e.closest('article[data-x]');return a&&{a,x:plan(cur).find(x=>x.id===a.dataset.x)}};
 function mark(a,x,s){const n=good(s).length;a.classList.toggle('full',n===s.length);a.querySelector('.hd>span').textContent=n+'/'+s.length;if(x.g)document.querySelector(`.gm[data-g=${x.g}]`).textContent=gmsg(x.g);const nt=a.querySelector('[data-not]');if(nt)nt.hidden=n>0;head()}
-$('log').addEventListener('input',e=>{if(e.target.id==='note')return put(pp(cur),{note:e.target.value.slice(0,2000)},1);
+$('log').addEventListener('input',e=>{if(e.target.id==='note')return put(np(cur),{note:e.target.value.slice(0,2000)},1);
  const o=exOf(e.target);if(!o||!e.target.dataset.f||!canLog())return;const s=sets(cur,o.x),y=s[e.target.dataset.i],v=num(e.target.value);if(v==null)delete y[e.target.dataset.f];else y[e.target.dataset.f]=v;put(dp(cur),{ex:{[o.x.id]:s}})});
 $('log').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.guide)return guide(0,b.dataset.guide);if(b?.dataset.v)return guide(b.dataset.v);if(e.target.closest('.gv'))return;if(b?.dataset.menu)return openPick(b.dataset.menu);if(b&&canLog()&&(b.dataset.add||b.dataset.not)){const i=b.dataset.add||b.dataset.not,y=scrollY;put(dp(cur),{ex:{[i]:b.dataset.add?Array.from({length:CX[i].s},()=>({})):[]}});draw();if(b.dataset.add)document.querySelector(`[data-x=${i}]`).scrollIntoView({block:'center'});else scrollTo(0,y);return}const o=b&&exOf(b);if(!o||!canLog())return;const s=sets(cur,o.x);
  if(b.dataset.a){const open=1;if(b.dataset.a==='1'){if(s.length<12)s.push({})}else if(s.length>1)s.pop();put(dp(cur),{ex:{[o.x.id]:s}});o.a.outerHTML=card(o.x);document.querySelector(`[data-x="${o.x.id}"] details`).open=!!open;return head()}
@@ -306,29 +338,30 @@ $('log').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.d
 // ---- menu editor: which exercises are offered for a muscle
 let ct,cp,cg;const pickN=()=>{const n=menu(who,cg).length,m=GP[cg][0];$('pn').textContent=n<m?`${n} on the menu. Pick at least ${m}.`:`${n} on the menu. The app suggests ${m||'none'} each day and changes them every week.`};
 function openPick(g){cp=who;cg=g;const on=menu(who,g),a=CAT.filter(x=>x.g===g);$('pt').textContent=gname(g)+' menu';$('plist').innerHTML=[...new Set(a.map(x=>x.e))].map(e=>`<h3>${e}</h3><div class="grid">`+a.filter(x=>x.e===e).map(x=>`<label class="pk"><input type="checkbox" id="pk-${x.id}" value="${x.id}" ${on.includes(x.id)?'checked':''}>${YT[x.id]?`<img src="${thumb(x.id)}" width="480" height="300" alt="">`:'<span class="nop">No picture</span>'}<span class="bx">${ok}</span><b>${x.n}</b><span class="soft">${x.w}. ${x.l}</span></label>`).join('')+'</div>').join('');pickN();$('pick15').showModal();$('pick15').scrollTop=0}
-$('plist').addEventListener('change',()=>{const a=[...document.querySelectorAll('#plist input:checked')].map(i=>i.value);if(people[cp]){people[cp].picks={...people[cp].picks,[cg]:a};clearTimeout(ct);ct=setTimeout(savePicks,600);say('Saving…')}else{myPicks={...myPicks,[cg]:a};try{localStorage.setItem('wk-picks',JSON.stringify(myPicks))}catch{}}pickN()});
-async function savePicks(){const p=cp,v=people[p];if(!db||!v)return;const a=JSON.stringify(v.picks);try{await db.doc('people/'+p).set(JSON.parse(JSON.stringify(v)));if(people[p]&&JSON.stringify(people[p].picks)!==a)ct=setTimeout(savePicks,300);else say('All saved')}catch(e){if(e?.code==='invalid_argument')say(NO);else{say('Your menu is not saved yet. Trying again.');ct=setTimeout(savePicks,8000)}}}
+$('plist').addEventListener('change',()=>{const a=[...document.querySelectorAll('#plist input:checked')].map(i=>i.value);{people[cp].picks={...people[cp].picks,[cg]:a};clearTimeout(ct);ct=setTimeout(savePicks,600);say('Saving…')}pickN()});
+async function savePicks(){if(await saveMe({picks:people[uid].picks}))say('All saved')}
 $('pdone').onclick=()=>$('pick15').close();$('pick15').addEventListener('close',()=>draw());
 // ---- team tab
-const nm=p=>String(people[p]?.name||'No name').slice(0,30),tsat=()=>add(cur,-D(cur).getDay());
+const nm=p=>people[p]?`${people[p].first} ${people[p].last}`:'No name',tsat=()=>add(cur,-D(cur).getDay());
 function stats(p){const a=Array.from({length:7},(_,i)=>add(tsat(),i)),b=a.map(k=>pc(k,p)),all=k=>Object.values(view(k,p).ex).reduce((n,s)=>n+good(s).length,0),n=a.reduce((x,k)=>x+all(k),0),seen=dates(p).filter(k=>all(k)).pop();return{a,b,n,days:a.filter(all).length,pct:Math.round(b.reduce((x,y)=>x+y,0)/(a.filter(k=>PLAN[D(k).getDay()][1].length).length||1)*100),seen}}
-const ids=()=>Object.keys(people).filter(p=>people[p].name).sort((a,b)=>stats(b).pct-stats(a).pct||nm(a).localeCompare(nm(b)));
-const wk=()=>fmt(tsat(),{day:'numeric',month:'long'})+' to '+fmt(add(tsat(),6),{day:'numeric',month:'long'});let sure='';
-function team(){$('trange').textContent=wk()+'. Use the arrows above for other weeks.';
- $('list').innerHTML=ids().map(p=>{const t=stats(p);return`<div class="mem" data-p="${esc(p)}"><div class="hd"><h3>${esc(nm(p))}${p===uid?' (you)':''}</h3><b class="big">${t.pct}%</b></div><div class="bars">${t.a.map((k,i)=>`<div><i style="--p:${t.b[i]*100}%"></i>${fmt(k,{weekday:'short'})}</div>`).join('')}</div><p class="soft">${t.days} day${t.days===1?'':'s'} trained, ${t.n} set${t.n===1?'':'s'} done${t.seen?'. Last workout '+fmt(t.seen,{weekday:'short',day:'numeric',month:'short'}):'. No workouts logged yet'}.</p><div class="act"><button data-open="log">${admin&&p!==uid?'Open and log':'Open workouts'}</button><button data-open="prog">See progress</button>${admin&&p!==uid&&!people[p].root?`<button data-del="1">${sure===p?'Tap again to delete their log':'Remove'}</button>`:''}</div></div>`}).join('')||`<p class="soft" style="padding:14px 0">${db?'Nobody has joined yet. Enter your name to be the first.':'Sign in to Claude to see the team.'}</p>`;
- $('addbox').hidden=!admin||!db;$('mebox').hidden=!joined;if(joined&&document.activeElement!==$('myname'))$('myname').value=nm(uid)}
-$('list').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const p=b.closest('.mem').dataset.p;
- if(b.dataset.open){who=p;tab=b.dataset.open;draw();return scrollTo(0,0)}
- if(sure!==p){sure=p;team();return setTimeout(()=>{if(sure===p){sure='';if(tab==='team')team()}},5000)}
- sure='';b.disabled=true;try{for(const k of dates(p))await db.doc(dp(k,p)).delete();await db.doc('people/'+p).delete();if(who===p)who=joined?uid:'local'}catch{say('Could not remove that person. Try again.')}});
-const nameOf=i=>$(i).value.trim().replace(/\s+/g,' ').slice(0,30);
-async function saveName(p,i,extra){const name=nameOf(i);if(!name)return $(i).focus();try{await db.doc('people/'+p).set({...people[p],...extra,name});$(i).blur();if(i==='aname')$(i).value='';say('All saved');return true}catch(e){if(e?.code==='invalid_argument')say(NO);else say('The name was not saved. Try again.')}}
-const on=(b,i,f)=>{$(b).onclick=f;$(i).addEventListener('keydown',e=>{if(e.key==='Enter')f()})};
-on('jgo','jname',()=>saveName(uid,'jname',{start:key(new Date()),...(myPicks?{picks:myPicks}:{})}));on('mgo','myname',()=>saveName(uid,'myname'));on('ago','aname',()=>saveName('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),'aname',{start:key(new Date())}));
-$('mine').onclick=()=>{who=uid;draw()};
+const ids=()=>Object.keys(people).sort((a,b)=>stats(b).pct-stats(a).pct||nm(a).localeCompare(nm(b)));
+const wk=()=>fmt(tsat(),{day:'numeric',month:'long'})+' to '+fmt(add(tsat(),6),{day:'numeric',month:'long'});
+const kgs=v=>String(Math.round(v*10)/10),today=()=>key(new Date()),gap=(a,b)=>Math.round((D(b)-D(a))/864e5);
+const say2=k=>fmt(k,{day:'numeric',month:'short',year:'numeric'});
+// Weight goal: start, now, target, % done, weigh-in due every 14 days, likely date at the present speed.
+function goal(p){const v=people[p],w=Object.entries(v.weights).filter(([d])=>isDay(d)).sort((a,b)=>a[0]<b[0]?-1:1),[d,now]=w[w.length-1]||[v.startDate,v.startWeight],all=v.startWeight-v.target,left=now-v.target;
+ const hit=all>=0?left<=0:left>=0,pct=all?Math.round(Math.max(0,Math.min(1,(v.startWeight-now)/all))*100):hit?100:0,days=gap(v.startDate,d),rate=days>=14?(now-v.startWeight)/days:0;
+ let eta='';if(!hit&&rate&&Math.sign(rate)===-Math.sign(left)){const n=Math.ceil(Math.abs(left/rate));if(n<=730)eta=add(d,n)}
+ return{now,d,hit,pct:hit?100:pct,left:Math.abs(left),eta,next:add(d,14),due:gap(d,today())>=14,days}}
+const gtext=g=>g.hit?'Target reached.':`${kgs(g.left)} kg to go. `+(g.eta?`At this speed: around ${say2(g.eta)}.`:g.days>=14?'Not moving toward the target yet.':'The likely date shows after the next weigh-in.');
+const gcard=(p,mine)=>{const v=people[p],g=goal(p);return`<div class="kg"><div><span class="soft">Start</span><b>${kgs(v.startWeight)}</b></div><div><span class="soft">Now</span><b>${kgs(g.now)}</b></div><div><span class="soft">Target</span><b>${kgs(v.target)}</b></div></div><div class="gb"><i style="width:${g.pct}%"></i></div><p style="margin-top:8px"><b>${g.pct}%</b> of the way. ${gtext(g)}</p><p class="soft ${g.due?'late':''}">${g.due?`Weigh-in is late. Last one: ${say2(g.d)}.`:`Last weigh-in ${say2(g.d)}. Next ${say2(g.next)}.`}</p>${mine&&g.hit?'<div class="win"><b>You reached your target. Well done!</b><br><button data-new="1">Set a new target</button></div>':''}`};
+function team(){$('trange').textContent=`${ids().length} ${ids().length===1?'person':'people'}. Workouts for ${wk()}. Use the arrows above for other weeks.`;
+ $('list').innerHTML=ids().map(p=>{const t=stats(p);return`<div class="mem" data-p="${esc(p)}"><div class="hd"><div><h3>${esc(nm(p))}${p===uid?' (you)':''}</h3><p class="soft">@${esc(p)}, ${esc(people[p].age)} years, ${esc(people[p].height)} cm</p></div><b class="big">${t.pct}%</b></div><div class="bars">${t.a.map((k,i)=>`<div><i style="--p:${t.b[i]*100}%"></i>${fmt(k,{weekday:'short'})}</div>`).join('')}</div><p class="soft">${t.days} day${t.days===1?'':'s'} trained, ${t.n} set${t.n===1?'':'s'} done${t.seen?'. Last workout '+fmt(t.seen,{weekday:'short',day:'numeric',month:'short'}):'. No workouts logged yet'}.</p>${gcard(p)}<div class="act"><button data-open="log">Workouts</button><button data-open="prog">Strength</button><button data-open="body">Weight</button></div></div>`}).join('')}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b){who=b.closest('.mem').dataset.p;tab=b.dataset.open;draw();scrollTo(0,0)}});
+$('mine').onclick=()=>{who=uid;draw()};$('inv').onclick=()=>give('inv','dump3',location.origin+location.pathname);
 async function give(btn,box,t){const o=$(btn).textContent;try{await navigator.clipboard.writeText(t);$(btn).textContent='Copied';$(box).hidden=true}catch{$(box).hidden=false;$(box).value=t;$(box).select();$(btn).textContent='Copy the text below'}setTimeout(()=>$(btn).textContent=o,3000)}
 $('cplan').onclick=()=>give('cplan','dump2','Workout schedule, '+wk()+'\n\n'+Array.from({length:7},(_,i)=>add(tsat(),i)).map(k=>`${fmt(k,{weekday:'long'}).toUpperCase()}: ${PLAN[D(k).getDay()][0]}\n`+plan(k).map(x=>`- ${x.n}: ${x.s>1?x.s+' x ':''}${x.t} ${UNIT[x.k]}`).join('\n')).join('\n\n'));
-$('cteam').onclick=()=>give('cteam','dump2','Team progress, '+wk()+'\n'+(ids().map(p=>{const t=stats(p);return`${nm(p)}: ${t.pct}% of the week, ${t.days} day${t.days===1?'':'s'}, ${t.n} set${t.n===1?'':'s'}`}).join('\n')||'Nobody has joined yet.'));
+$('cteam').onclick=()=>give('cteam','dump2','Team progress, '+wk()+'\n'+(ids().map(p=>{const t=stats(p);return`${nm(p)}: ${t.pct}% of the week, ${t.days} day${t.days===1?'':'s'}, ${t.n} set${t.n===1?'':'s'}. Weight goal ${goal(p).pct}%`}).join('\n')));
 $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;draw()}});
 $('prev').onclick=()=>{cur=add(cur,-7);draw()};$('next').onclick=()=>{cur=add(cur,7);draw()};$('today').onclick=()=>{cur=key(new Date());draw()};
 document.querySelector('nav').addEventListener('click',e=>{if(e.target.dataset.t){tab=e.target.dataset.t;draw()}});
@@ -343,7 +376,7 @@ function line(box,pts,unit,goal){if(!pts.length){box.innerHTML='';return}const W
  const X=d=>46+(W-62)*(D(d)-x0)/(x1-x0),Y=v=>14+(H-44)*(1-(v-lo)/(hi-lo)),path=a=>a.map((p,i)=>(i?'L':'M')+X(p.d).toFixed(1)+' '+Y(p.v).toFixed(1)).join('');
  const ticks=[lo,(lo+hi)/2,hi],e=all.map(p=>p.d).sort();
  box.innerHTML=`<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chart in ${unit}">${ticks.map(v=>`<path d="M46 ${Y(v)}H${W-16}" stroke="var(--line)"/><text x="38" y="${Y(v)+4}" text-anchor="end">${v.toFixed(hi-lo<6?1:0)}</text>`).join('')}${goal?`<path d="${path(goal)}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 5"/>`:''}<path d="${path(pts)}" fill="none" stroke="var(--link)" stroke-width="3" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${X(p.d)}" cy="${Y(p.v)}" r="5" fill="var(--link)"/>`).join('')}<text x="46" y="${H-6}">${fmt(e[0],{day:'numeric',month:'short'})}</text>${e[0]!==e[e.length-1]?`<text x="${W-16}" y="${H-6}" text-anchor="end">${fmt(e[e.length-1],{day:'numeric',month:'short'})}</text>`:''}</svg>`}
-const ALL={...CX};for(const k of['2027-03-06','2027-03-07','2027-03-08','2027-03-09','2027-03-10','2027-03-11'])for(const x of plan(k,'none'))ALL[x.id]=ALL[x.id]||x;
+const ALL={...CX};for(const k of['2027-03-06','2027-03-07','2027-03-08','2027-03-09','2027-03-10','2027-03-11'])for(const x of plan(k,''))ALL[x.id]=ALL[x.id]||x;
 function prog(){const ds=dates(),have=Object.values(ALL).filter(x=>ds.some(d=>good(view(d).ex[x.id]||[]).length)),days=ds.filter(d=>Object.values(view(d).ex).some(s=>good(s).length));
  const n=days.reduce((a,d)=>a+Object.values(view(d).ex).reduce((b,s)=>b+good(s).length,0),0);$('tot').textContent=n?`${days.length} training day${days.length>1?'s':''} and ${n} set${n>1?'s':''} logged.`:'Tick your first set and your progress shows here.';
  const p=$('pick'),old=p.value;p.innerHTML=have.map(x=>`<option value="${x.id}">${x.n}</option>`).join('')||'<option value="">No sets logged yet</option>';if(have.some(x=>x.id===old))p.value=old;else{const f=have.find(x=>x.k==='kg');if(f)p.value=f.id}pick()}
@@ -351,12 +384,14 @@ function pick(){const x=ALL[$('pick').value];if(!x){$('chart1').innerHTML=$('his
  line($('chart1'),h.map(a=>({d:a.d,v:Math.max(...a.s.map(y=>y[f]||0))})),x.k==='kg'?'kg':UNIT[x.k]);
  $('hist').innerHTML=`<p class="soft">Best ${x.k==='kg'?'weight in kg':UNIT[x.k]} each day</p>`+h.reverse().slice(0,30).map(a=>`<div class="row"><span>${fmt(a.d,{weekday:'short',day:'numeric',month:'short'})}</span><span>${esc(txt(x,a.s))}</span></div>`).join('')}
 $('pick').onchange=pick;
-function trend(){const p=pdates().filter(d=>pview(d).bw).map(d=>({d,v:pview(d).bw})),r=people[uid]?.root;$('goal').hidden=!r;line($('chart2'),p,'kg',null);
- $('bhist').innerHTML=pdates().filter(d=>pview(d).bw||pview(d).waist).reverse().slice(0,40).map(d=>{const v=pview(d);return`<div class="row"><span>${fmt(d,{day:'numeric',month:'short',year:'numeric'})}</span><span>${[v.bw&&v.bw+' kg',v.waist&&v.waist+' cm'].filter(Boolean).map(esc).join(', ')}</span></div>`}).join('')}
-function body(){const v=pview(cur);$('bday').textContent='Saving for '+fmt(cur,{weekday:'long',day:'numeric',month:'long'})+'. Measure in the morning, waist once a week.';$('bw').value=v.bw||'';$('waist').value=v.waist||'';trend()}
-for(const i of['bw','waist'])$(i).addEventListener('input',e=>{put(pp(cur),{[i]:num(e.target.value)},1);trend()});
-$('copy').onclick=()=>{const r=['name\tdate\texercise\tset\tkg\tamount\tunit\tdone'],me=who==='local'?'Me':nm(who).replace(/^[=+@-]/,"'$&");for(const d of dates())for(const[i,s]of Object.entries(view(d).ex))s.forEach((y,n)=>{if(y.d||y.r!=null||y.w!=null)r.push([me,d,ALL[i]?.n||'Other',n+1,y.w??'',y.r??'',ALL[i]?UNIT[ALL[i].k]:'',y.d?'yes':'no'].join('\t'))});
- if(who==='local'||who===uid)for(const d of pdates()){const v=pview(d);if(v.bw)r.push([me,d,'Body weight','',v.bw,'','',''].join('\t'));if(v.waist)r.push([me,d,'Waist','','',v.waist,'cm',''].join('\t'))}
+function trend(){const p=pdates().filter(d=>pview(d).bw).map(d=>({d,v:pview(d).bw})),t=people[who].target;line($('chart2'),p,'kg',p.length?[{d:p[0].d,v:t},{d:p[p.length-1].d,v:t}]:null);
+ $('bhist').innerHTML='<p class="soft">Dashed line: target</p>'+pdates().reverse().slice(0,60).map(d=>{const v=pview(d);return`<div class="row"><span>${say2(d)}</span><span>${[v.bw&&kgs(v.bw)+' kg',v.waist&&kgs(v.waist)+' cm waist'].filter(Boolean).join(', ')}</span></div>`}).join('')}
+function body(){const v=pview(cur),mine=who===uid;$('bt').textContent=mine?'My goal':'Weight goal';$('gcard').innerHTML=gcard(who,mine);$('bedit').hidden=$('acct').hidden=!mine;$('bday').textContent='Saving for '+fmt(cur,{weekday:'long',day:'numeric',month:'long'})+'. Measure in the morning. You and the team owner can see this.';$('bw').value=v.bw||'';$('waist').value=v.waist||'';$('acn').textContent=`${nm(uid)}, username ${uid}`;trend()}
+const LIM={bw:[30,300,'weights'],waist:[40,200,'waists']};
+for(const i of['bw','waist'])$(i).addEventListener('change',async e=>{const n=num(e.target.value),[a,b,f]=LIM[i],m={...people[uid][f]};if(e.target.value.trim()===''){if(i==='bw'&&Object.keys(m).length<2)return body();delete m[cur]}else if(n==null||n<a||n>b)return say(`Enter a number from ${a} to ${b}.`);else if(cur>today())return say('This day is in the future.');else m[cur]=n;say('Saving…');if(await saveMe({[f]:m}))say('All saved');body()});
+$('gcard').addEventListener('click',e=>{if(e.target.dataset.new)openEdit()});
+$('copy').onclick=()=>{const r=['name\tdate\texercise\tset\tkg\tamount\tunit\tdone'],me=nm(who).replace(/^[=+@-]/,"'$&");for(const d of dates())for(const[i,s]of Object.entries(view(d).ex))s.forEach((y,n)=>{if(y.d||y.r!=null||y.w!=null)r.push([me,d,ALL[i]?.n||'Other',n+1,y.w??'',y.r??'',ALL[i]?UNIT[ALL[i].k]:'',y.d?'yes':'no'].join('\t'))});
+ for(const d of pdates()){const v=pview(d);if(v.bw)r.push([me,d,'Body weight','',v.bw,'','',''].join('\t'));if(v.waist)r.push([me,d,'Waist','','',v.waist,'cm',''].join('\t'))}
  give('copy','dump',r.join('\n'))};
 let wid=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wid){wid=innerWidth;if(tab==='prog')pick();if(tab==='body')trend()}});
 // ---- start
@@ -364,12 +399,63 @@ const stamp=()=>JSON.stringify([cur,tab,who,people,joined,admin,SRV,pend]);
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
 const fresh=()=>{if(!typing()&&shown!==stamp()){const o=[...document.querySelectorAll('details[open]')].map(d=>d.closest('article').dataset.x);draw();for(const i of o){const d=document.querySelector(`[data-x="${i}"] details`);if(d)d.open=true}}};
 addEventListener('focusout',()=>setTimeout(fresh,300));
-draw();
-say('Your log is saved on this phone');
-$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'workout',v:1,pend,picks:myPicks})],{type:'application/json'}));a.download='workout-backup-'+key(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('bkn').textContent='Backup file made. Keep it somewhere safe.'};
-$('rs').onchange=async e=>{const f=e.target.files[0];e.target.value='';try{const o=JSON.parse(await f.text());if(o.app!=='workout'||!o.pend||typeof o.pend!=='object')throw 0;
- for(const[k,v]of Object.entries(o.pend)){const day=k.split('/').pop();if(!isDay(day)||!v)continue;if(k==='people/local/days/'+day)pend[k]=mix(clean(v),pend[k]);else if(k==='data/users/local/'+day)pend[k]={...(N(v.bw)!==undefined?{bw:v.bw}:{}),...(N(v.waist)!==undefined?{waist:v.waist}:{}),...(v.note?{note:String(v.note).slice(0,2000)}:{}),...pend[k]}}
- if(!myPicks&&o.picks){myPicks=okPicks(o.picks);localStorage.setItem('wk-picks',JSON.stringify(myPicks))}keep();draw();$('bkn').textContent='Backup added to this phone.'}catch{$('bkn').textContent='This is not a workout backup file.'}};
+
+const DOM='@mydeenjn.github.io',SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-',uname=v=>v.trim().toLowerCase(),okUser=u=>/^[a-z0-9_]{3,20}$/.test(u);
+let A,FS,auth,fs,draft=null,mode='in';
+const show=(m,t)=>{$('gate').hidden=false;$('app').hidden=true;$('gmsg').textContent=t;$('gbox').hidden=!m;if(!m)return;mode=m;$('seg').hidden=m==='fill';$('fin').hidden=m!=='in';$('fup').hidden=m==='in';document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));document.querySelectorAll('[data-acc]').forEach(e=>e.hidden=m==='fill');$('ugo').textContent=m==='fill'?'Save my details':'Create account';$('uout').hidden=m!=='fill'};
+const HI={in:'Sign in to see your workouts.',up:'Create your account. No email is needed.',fill:'One more step: fill in your details.'};
+$('seg').onclick=e=>{const m=e.target.dataset.m;if(m)show(m,HI[m])};
+document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'});
+const WHY={'auth/email-already-in-use':'This username is taken. Choose another one, or sign in.','auth/invalid-credential':'Wrong username or password.','auth/wrong-password':'Wrong username or password.','auth/user-not-found':'Wrong username or password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No internet. Check your connection and try again.','auth/weak-password':'Use a stronger password, at least 8 characters.','auth/password-does-not-meet-requirements':'Use a stronger password, at least 8 characters.','auth/user-disabled':'This account is blocked. Ask the team owner.'};
+const why=e=>WHY[e?.code]||'Something went wrong. Try again.';
+// checks shared by the sign-up form and Edit details
+function check(v,now){const bad=(a,b,x)=>x==null||x<a||x>b;if(!v.first||!v.last)return'Enter your first and last name.';if(bad(13,100,v.age))return'Enter your age, from 13 to 100.';if(bad(100,250,v.height))return'Enter your height in cm, for example 170.';if(bad(30,300,now))return'Enter your weight in kg, from 30 to 300.';if(bad(30,300,v.target))return'Enter your target in kg, from 30 to 300.';
+ const low=Math.ceil(18.5*(v.height/100)**2);if(v.target<low&&v.target<now)return`For your height, a target under ${low} kg is below the healthy range. Choose ${low} kg or more, or ask a doctor.`;return''}
+const word=i=>$(i).value.trim().replace(/\s+/g,' ').slice(0,30);
+const details=()=>({first:word('uf'),last:word('ul'),age:num($('ua').value),height:num($('uh').value),target:num($('ut').value)});
+const fresh0=(u,v,w)=>({...v,username:u,startWeight:w,startDate:today(),weights:{[today()]:w},waists:{},start:today()<START?START:add(today(),-D(today()).getDay()),...(myPicks?{picks:myPicks}:{})});
+async function remember(y){try{localStorage.setItem('wk-remember',y?'1':'0')}catch{}await A.setPersistence(auth,y?A.indexedDBLocalPersistence:A.browserSessionPersistence)}
+$('fin').onsubmit=async e=>{e.preventDefault();const u=uname($('iu').value),p=$('ip').value;$('ie').textContent='';if(!okUser(u)||!p)return $('ie').textContent='Wrong username or password.';$('igo').disabled=true;try{await remember($('ir').checked);await A.signInWithEmailAndPassword(auth,u+DOM,p);$('ip').value=''}catch(x){$('ie').textContent=why(x)}$('igo').disabled=false};
+$('fup').onsubmit=async e=>{e.preventDefault();const v=details(),w=num($('uw').value),u=mode==='fill'?uid:uname($('uu').value),p=$('up').value,err=t=>$('ue').textContent=t;err('');
+ const c=check(v,w);if(c)return err(c);if(mode!=='fill'){if(!okUser(u))return err('Username: 3 to 20 letters, numbers or _ only.');if(p.length<8)return err('The password needs at least 8 characters.');if(p.toLowerCase()===u)return err('The password must not be your username.')}
+ $('ugo').disabled=true;try{if(mode==='fill'){await db.set('users/'+uid,fresh0(uid,v,w));enter()}else{draft={v,w};await remember($('ur').checked);await A.createUserWithEmailAndPassword(auth,u+DOM,p);$('up').value=''}}catch(x){draft=null;err(why(x))}$('ugo').disabled=false};
+async function leave(){if(Object.keys(pend).some(k=>k.startsWith(`users/${uid}/`))){await flush()}
+ try{await A.signOut(auth);await FS.terminate(fs);await FS.clearIndexedDbPersistence(fs)}catch{}location.reload()}
+$('out').onclick=$('uout').onclick=leave;
+async function saveMe(p){const old=people[uid],v=people[uid]={...old,...p};try{const w=db.set('users/'+uid,JSON.parse(JSON.stringify(v)));if(navigator.onLine)await w;else say('No internet. It is sent when you are back online.');return navigator.onLine}catch{people[uid]=old;say('Not saved. Try again.');return false}}
+const tidy=(u,d)=>{const n=(x,y)=>N(x)??y,m=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>isDay(k)&&N(v)!==undefined));return{first:String(d.first||'').slice(0,30),last:String(d.last||'').slice(0,30),username:u,age:n(d.age,0),height:n(d.height,0),startWeight:n(d.startWeight,0),startDate:isDay(d.startDate)?d.startDate:START,target:n(d.target,0),weights:m(d.weights),waists:m(d.waists),start:isDay(d.start)?d.start:START,...(d.picks?{picks:okPicks(d.picks)}:{}),...(Array.isArray(d.goals)?{goals:d.goals.slice(-20)}:{})}};
+function watch(path,f,n){if(subs[path])return;subs[path]=db.list(path,n,(rows,cached)=>{for(const k of Object.keys(SRV))if(k.startsWith(path+'/'))delete SRV[k];for(const[i,d]of rows)if(isDay(i))SRV[path+'/'+i]=f(d);if(!cached&&!okay[path]){okay[path]=1;flush()}fresh()},()=>{delete subs[path]})}
+function enter(){if(!$('app').hidden)return;who=uid;joined=true;
+ // sets logged on this phone before accounts existed move into the first account that signs in
+ for(const k of Object.keys(pend)){const d=k.split('/').pop(),n=k.startsWith('people/local/days/')?dp(d,uid):k.startsWith('data/users/local/')&&pend[k].note?np(d):'';if(n)pend[n]=n.includes('/notes/')?{note:pend[k].note}:mix(pend[k],pend[n]);if(n||k.startsWith('data/users/local/'))delete pend[k]}keep();try{localStorage.removeItem('wk-picks')}catch{}myPicks=null;
+ $('gate').hidden=true;$('app').hidden=false;say('All saved');watch(base(uid),clean,400);watch(`users/${uid}/notes`,d=>({note:String(d.note||'')}),400);
+ db.list('users',100,(rows,cached)=>{if(cached)return;admin=true;for(const[u,d]of rows)people[u]=tidy(u,d);for(const[u]of rows)watch(base(u),clean,120);fresh()},()=>{},1);
+ draw();ask()}
+// ---- weigh-in: every 14 days, and again each day until it is saved
+let sure='';const skipK=()=>'wk-skip-'+uid;
+function ask(){if($('app').hidden||!people[uid]||$('weigh').open||$('edit').open||$('pick15').open)return;const g=goal(uid);if(!g.due)return;try{if(localStorage.getItem(skipK())===today())return}catch{}sure='';$('we').textContent='';$('wv').value='';$('wv').placeholder=kgs(g.now);$('wp').textContent=`Your last weigh-in was ${gap(g.d,today())} days ago: ${kgs(g.now)} kg. Your target is ${kgs(people[uid].target)} kg.`;$('weigh').showModal()}
+const skip=()=>{try{localStorage.setItem(skipK(),today())}catch{}$('weigh').close()};$('wskip').onclick=skip;$('weigh').addEventListener('cancel',e=>{e.preventDefault();skip()});
+$('wf').onsubmit=async e=>{e.preventDefault();const n=num($('wv').value),g=goal(uid);if(n==null||n<30||n>300)return $('we').textContent='Enter your weight in kg, from 30 to 300.';if(Math.abs(n-g.now)>10&&sure!==String(n)){sure=String(n);return $('we').textContent=`That is ${kgs(Math.abs(n-g.now))} kg different from last time. Press Save again if it is right.`}
+ $('weigh').close();say('Saving…');if(await saveMe({weights:{...people[uid].weights,[today()]:n}}))say('All saved');tab='body';who=uid;draw();scrollTo(0,0)};
+addEventListener('visibilitychange',()=>{if(!document.hidden)ask()});setInterval(ask,6e5);
+function openEdit(){const v=people[uid];['first','last','age','height','target'].forEach((f,i)=>$('ef'+(i+1)).value=v[f]);$('ee').textContent='';$('edit').showModal()}
+$('med').onclick=openEdit;$('ex').onclick=()=>$('edit').close();
+$('ef').onsubmit=async e=>{e.preventDefault();const o=people[uid],g=goal(uid),v={first:word('ef1'),last:word('ef2'),age:num($('ef3').value),height:num($('ef4').value),target:num($('ef5').value)},c=check(v,g.now);if(c)return $('ee').textContent=c;
+ // a new target after reaching the old one starts a new goal from today's weight
+ if(g.hit&&v.target!==o.target)Object.assign(v,{startWeight:g.now,startDate:g.d,goals:[...(o.goals||[]),{start:o.startWeight,target:o.target,from:o.startDate,reached:g.d}].slice(-20)});
+ $('edit').close();say('Saving…');if(await saveMe(v))say('All saved');draw()};
+async function signedIn(user){const u=user.email?.endsWith(DOM)?user.email.slice(0,-DOM.length):'';if(!okUser(u)){await A.signOut(auth);return show('in','Sign in with your username.')}
+ uid=u;show('','Opening your log…');let keepIt=false;try{keepIt=localStorage.getItem('wk-remember')==='1'}catch{}
+ fs=FS.initializeFirestore(A.app,{localCache:keepIt?FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()}):FS.memoryLocalCache()});
+ const ref=p=>FS.doc(fs,p);db={set:(p,v)=>FS.setDoc(ref(p),v),list:(p,n,f,bad,plain)=>FS.onSnapshot(plain?FS.query(FS.collection(fs,p),FS.limit(n)):FS.query(FS.collection(fs,p),FS.orderBy('date','desc'),FS.limit(n)),{includeMetadataChanges:true},q=>f(q.docs.map(d=>[d.id,d.data()]),q.metadata.fromCache),bad)};
+ let first=true;FS.onSnapshot(ref('users/'+u),{includeMetadataChanges:true},async q=>{
+  if(q.exists()){const d=tidy(u,q.data());people[u]=d;if(draft){const x=draft;draft=null;await saveMe(x.v)}if(first){first=false;enter()}else fresh();return}
+  if(q.metadata.fromCache)return;if(draft){const x=draft;draft=null;try{await db.set('users/'+u,fresh0(u,x.v,x.w));return}catch{}}
+  if($('app').hidden){show('fill',HI.fill)}},()=>show('in','Your details could not be opened. Check your internet and sign in again.'))}
+(async()=>{if(!window.FB)return show('','The login is not set up yet.');
+ try{const[a,b,c]=await Promise.all(['app','auth','firestore'].map(m=>import(SDK+m+'.js')));FS=c;const app=a.initializeApp(window.FB);A={...b,app};auth=b.initializeAuth(app,{persistence:[b.indexedDBLocalPersistence,b.browserLocalPersistence,b.browserSessionPersistence]})}
+ catch{$('gmsg').innerHTML='No internet. <button id="again" style="padding:0 16px;color:#1d1310;background:var(--go)">Try again</button>';$('again').onclick=()=>location.reload();return}
+ let seen=null;A.onAuthStateChanged(auth,u=>{if(u&&!seen){seen=u;signedIn(u)}else if(!u)show(seen?'in':mode==='fill'?'in':mode,seen?HI.in:HI[mode]||HI.in)})})();
 navigator.storage?.persist?.().catch(()=>{});
 }
 </script></body></html>
