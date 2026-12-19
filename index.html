@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#a8321b">
-<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Workout"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17100d);--ink:light-dark(#1d1310,#f6ece7);--soft:light-dark(#6d5a53,#b9a59d);--line:light-dark(#e6dad5,#3a2b25);--field:light-dark(#f7f1ee,#261b17);--red:light-dark(#a8321b,#7a2413);--link:light-dark(#a8321b,#ff9c80);--go:#ffc526}
@@ -92,7 +92,7 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius
 section{padding-top:20px}
 .name{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}.name input{text-align:left;padding:0 12px}.go{background:var(--go);color:#1d1310;font-weight:600;padding:0 20px}
 #join{padding-bottom:22px;border-bottom:1px solid var(--line)}
-.mem{padding:16px 0;border-bottom:1px solid var(--line)}.mem h3{overflow-wrap:anywhere}.mem .big{font-size:28px;font-weight:800;line-height:1}
+.mem{padding:16px 0;border-bottom:1px solid var(--line)}.mem h3{overflow-wrap:anywhere}.mem .hd>div{flex:1 1 0}@media(max-width:350px){nav .wrap{padding-inline:8px}nav button{font-size:14px;padding:0 3px}}.mem .big{flex:none;font-size:28px;font-weight:800;line-height:1}
 .bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:10px 0 8px;font-size:13px;color:var(--soft);text-align:center}.bars i{display:flex;align-items:end;height:44px;border-radius:6px;background:var(--field);overflow:hidden}.bars i::after{content:"";width:100%;height:var(--p);background:var(--go)}
 input:disabled,textarea:disabled{opacity:.75}.tick:disabled{cursor:default}
 </style>
@@ -273,7 +273,7 @@ function put(path,p,body){pend[path]=body?{...pend[path],...p}:mix(pend[path],p)
 async function flush(){if(!db||busy||!navigator.onLine)return;busy=true;let bad=0;const mine=k=>k.startsWith(`users/${uid}/`);
  try{for(const k of Object.keys(pend).filter(mine)){const b=k.slice(0,k.lastIndexOf('/'));if(!okay[b])continue;
    const sent=JSON.stringify(pend[k]),doc={...(b.endsWith('/notes')?{note:pend[k].note||''}:mix(SRV[k],pend[k])),date:k.split('/').pop()};
-   await db.set(k,JSON.parse(JSON.stringify(doc)));SRV[k]=doc;if(JSON.stringify(pend[k])===sent)delete pend[k];keep()}}
+   await db.set(k,JSON.parse(JSON.stringify(doc)),b.endsWith('/notes')?null:[...Object.keys(pend[k].ex||{}).map(i=>'ex.'+i),'date']);SRV[k]=doc;if(JSON.stringify(pend[k])===sent)delete pend[k];keep()}}
  catch{bad=1;say('Not saved yet. Kept on this phone, trying again.');timer=setTimeout(flush,8000)}
  busy=false;if(!bad){if(!Object.keys(pend).some(mine))say('All saved');else timer=setTimeout(flush,900)}}
 addEventListener('online',flush);
@@ -478,7 +478,7 @@ $('ef').onsubmit=async e=>{e.preventDefault();const o=people[uid],g=goal(uid),v=
 async function signedIn(user){const u=user.email?.endsWith(DOM)?user.email.slice(0,-DOM.length):'';if(!okUser(u)){await A.signOut(auth);return show('in','Sign in with your username.')}
  uid=u;show('','Opening your log…');let keepIt=false;try{keepIt=localStorage.getItem('wk-remember')==='1'}catch{}
  fs=FS.initializeFirestore(A.app,{localCache:keepIt?FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()}):FS.memoryLocalCache()});
- const ref=p=>FS.doc(fs,p);db={set:(p,v)=>FS.setDoc(ref(p),v),list:(p,n,f,bad,plain)=>FS.onSnapshot(plain?FS.query(FS.collection(fs,p),FS.limit(n)):FS.query(FS.collection(fs,p),FS.orderBy('date','desc'),FS.limit(n)),{includeMetadataChanges:true},q=>f(q.docs.map(d=>[d.id,d.data()]),q.metadata.fromCache),bad)};
+ const ref=p=>FS.doc(fs,p);db={set:(p,v,m)=>m?FS.setDoc(ref(p),v,{mergeFields:m}):FS.setDoc(ref(p),v),list:(p,n,f,bad,plain)=>FS.onSnapshot(plain?FS.query(FS.collection(fs,p),FS.limit(n)):FS.query(FS.collection(fs,p),FS.orderBy('date','desc'),FS.limit(n)),{includeMetadataChanges:true},q=>f(q.docs.map(d=>[d.id,d.data()]),q.metadata.fromCache),bad)};
  let first=true;FS.onSnapshot(ref('users/'+u),{includeMetadataChanges:true},async q=>{
   if(q.exists()){const d=tidy(u,q.data());people[u]=d;if(draft){const x=draft;draft=null;await saveMe(x.v)}if(first){first=false;enter()}else fresh();return}
   if(q.metadata.fromCache)return;if(draft){const x=draft;draft=null;try{await db.set('users/'+u,fresh0(u,x.v,x.w,x.wc));return}catch{}}
