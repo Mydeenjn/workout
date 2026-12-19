@@ -265,8 +265,8 @@ const plan=(k,p=who)=>{const g=D(k).getDay(),w=weekNo(k,p);return PLAN[g][1].fla
  if(x==='R')return[E('sprint','Sprints','Speed','m',w<4?4:6,w<4?50:60,0,90,0,'Only after the walk and jog. 70-80% effort. Tall body, quick arms. Walk back to rest.','sprint running technique beginner')];
  if(typeof x==='string'&&x[0]==='#')return[];if(typeof x==='string'&&x[0]==='@'){const n=x.slice(1),ex=view(k,p).ex,sg=suggest(n,p,w,g);return[...sg,...CAT.filter(y=>y.g===n&&!sg.includes(y.id)&&ex[y.id]?.length).map(y=>y.id)].filter(i=>!ex[i]||ex[i].length).map(i=>CX[i])}
  if(x!=='K')return[x];
- const thu=g===4,sets=thu?(w<8?2:3):g===6?2:(w<6?2:3),t=thu?10:g===6?8:(w<3||w===6||w===7?8:10);
- return KAL.filter(a=>g===6?a[2]===1:a[2]<=w).map(a=>E(a[0],a[1],thu?'Kicks':'Kicks, each leg',thu?'m':'reps',sets,t,0,45,0,a[3],a[4]))})};
+ const thu=g===4,sets=thu?1:g===6?2:(w<6?2:3),t=thu?5:g===6?8:(w<3||w===6||w===7?8:10);
+ return KAL.filter(a=>g===6?a[2]===1:a[2]<=w).map(a=>E(a[0],a[1],'Leg raise, each leg','reps',sets,t,0,45,0,a[3],a[4]))})};
 const UNIT={kg:'reps',reps:'reps',sec:'sec',min:'min',m:'m'};
 // ---- data
 let db=null,uid=null,priv=null,admin=false,joined=false,denied=false,SRV={},pend={},okay={},subs={},busy=false,timer,cur=key(new Date()),tab='log',shown='';
@@ -458,7 +458,7 @@ function openWin(k,fresh){const b=earned().find(x=>x.k===k);if(!b)return;$('wsta
 $('tok').onclick=()=>$('tease').close();$('weigh').addEventListener('close',()=>setTimeout(tease,400));$('wok').onclick=()=>$('win').close();document.addEventListener('click',e=>{const b=e.target.closest('[data-badge]');if(b)openWin(b.dataset.badge)});
 function badges(){if(!SHOW)return;const a=earned(),g=a.filter(x=>x.st===3).length;$('badges').innerHTML=`<h2>${who===uid?'My badges':'Badges'}</h2><p class="soft">${a.length?`${a.length} won, ${g} gold. A new one for every training day.`:'Train today to win the first one.'}</p><div id="bgrid">${[...a].reverse().map(b=>`<button data-badge="${b.k}">${medal(b,72)}<span>${esc(b.h[0])}</span><span class="soft">${fmt(b.k,{day:'numeric',month:'short'})}</span></button>`).join('')}</div><div style="height:30px"></div>`}
 // ---- updates: every open app checks for a new version. The message cannot be skipped.
-const VER=5,NEWS=["You can log workouts only from 4:00 PM to 10:30 PM on the same day. At other times you can look, but not change.", "Finish your workout and get a Tamil movie line. It changes with your stars.", "Skip a day and a movie line will roast you. Friday and Saturday are rest days."];let updV=0,triedAt=0;
+const VER=6,NEWS=["Thursday kalari: every leg raise is now 1 set of 5 counts, each leg.", "You can log workouts only from 4:00 PM to 10:30 PM on the same day. At other times you can look, but not change."];let updV=0,triedAt=0;
 const seenV=()=>{try{return+localStorage.getItem('wk-ver')||0}catch{return VER}},setV=v=>{try{localStorage.setItem('wk-ver',v)}catch{}};
 function news(v,list){updV=v;const old=v>VER;$('un').textContent=old?'New update ready':'The app is updated';$('us').textContent=`Version ${v}. What is new:`;$('ul2').innerHTML=list.map(t=>`<li>${esc(t)}</li>`).join('');$('uok').textContent=old?'Update now':'Continue';if(!$('upd').open)$('upd').showModal();$('upd').scrollTop=0}
 async function checkUpd(){if(!navigator.onLine||Date.now()-triedAt<12e4)return;let j;try{j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()}catch{return}
