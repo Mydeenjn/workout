@@ -1,8 +1,8 @@
 // Opens the app without internet. Own files: newest from the network first, saved copy if offline.
-const C='workout-v9',SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+const C='workout-v10',SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const OWN=['./','guide.js','memes.js','config.js','manifest.json','icon.svg','icon-192.png','icon-180.png'],LIB=['app','auth','firestore'].map(m=>SDK+m+'.js');
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all([...OWN.map(u=>fetch(u,{cache:'reload'}).then(r=>{if(!r.ok)throw 0;return c.put(u,r)})),...LIB.map(u=>c.add(u))])).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='wk-photos').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const late=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(n,ms))]);
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;
  if(u.origin===location.origin){if(u.pathname.endsWith('version.json')||!u.pathname.startsWith(new URL('./',location).pathname))return;const k=r.mode==='navigate'?'./':r;
