@@ -56,9 +56,9 @@ const X=[
 [3,'7/73/2019-03-03_Chinstrap_penguin_on_Barrientos_Island%2C_Antarctica.jpg','50% 40%','CC BY-SA 4.0','Gordon Leggett','நடந்து வர்றது யாரு?','மூணு ஸ்டார் வாங்கின ஆளு!']
 ];
 const A=[...T,...X];
-const url=f=>`https://thumb.wikimedia.org/wikipedia/commons/thumb/${f}/500px-${f.split('/').pop()}`,by=[0,1,2,3].map(l=>T.filter(t=>t[0]===l)),pic=new Map();
+const url=f=>`https://thumb.wikimedia.org/wikipedia/commons/thumb/${f}/500px-${f.split('/').pop()}`,by=[0,1,2,3].map(l=>A.filter(t=>t[0]===l)),pic=new Map();
 let busy=0;
-const load=async L=>{L=Array.isArray(L)?L:T;if(busy||!('caches' in window))return;busy=1;try{const c=await caches.open('wk-photos');for(const t of L){if(pic.has(t[1]))continue;let r=await c.match(url(t[1]));if(!r&&navigator.onLine)try{const x=await fetch(url(t[1]),{referrerPolicy:'no-referrer'});if(x.ok&&/^image/.test(x.headers.get('content-type'))){await c.put(url(t[1]),x.clone());r=x}}catch{}if(r)pic.set(t[1],URL.createObjectURL(await r.blob()))}}catch{}busy=0};
+const load=async L=>{L=Array.isArray(L)?L:A;if(busy||!('caches' in window))return;busy=1;try{const c=await caches.open('wk-photos');for(const t of L){if(pic.has(t[1]))continue;let r=await c.match(url(t[1]));if(!r&&navigator.onLine)try{const x=await fetch(url(t[1]),{referrerPolicy:'no-referrer'});if(x.ok&&/^image/.test(x.headers.get('content-type'))){await c.put(url(t[1]),x.clone());r=x}}catch{}if(r)pic.set(t[1],URL.createObjectURL(await r.blob()))}}catch{}busy=0};
 load();addEventListener('online',load);
 window.TOONS=by.map(a=>a.length);window.photosReady=()=>pic.size;
 // the meme for this day; a photo that is not saved yet is passed over. None saved: '' and the app shows the text line
