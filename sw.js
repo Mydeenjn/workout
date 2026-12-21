@@ -8,3 +8,5 @@ self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method
  if(u.origin===location.origin){if(u.pathname.endsWith('version.json')||!u.pathname.startsWith(new URL('./',location).pathname))return;const k=r.mode==='navigate'?'./':r;
   e.respondWith((async()=>{const c=await caches.open(C),old=await c.match(k,{ignoreSearch:true});const net=fetch(r.url,{cache:'no-cache'}).then(x=>{if(x.ok)c.put(k==='./'?k:u.origin+u.pathname,x.clone());return x});try{return await(old?late(net,5000):net)}catch{return old||Response.error()}})());return}
  if(r.url.startsWith('https://www.gstatic.com/firebasejs/')||u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com')e.respondWith((async()=>{const c=await caches.open(C),o=await c.match(r.url);if(o)return o;const x=await fetch(r);if(x.ok||x.type==='opaque')c.put(r.url,x.clone());return x})())});
+
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l.length?l[0].focus():clients.openWindow('./')))});
