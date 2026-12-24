@@ -25,12 +25,18 @@ jobs:
           unzip -q android.zip -d build_android
           export WK_STORE=$PWD/wk.jks
           # signing key: kept as a GitHub secret if you add one, so app updates install over the old app
-          if [ -z "$WK_KEY" ]; then echo "::error::Add the WK_KEYSTORE and WK_KEYSTORE_PASS secrets first, so every update installs over the old app."; exit 1; fi
-          echo "$WK_KEY" | base64 -d > wk.jks
+          if [ -z "$WK_KEY" ]; then
+            echo "::warning::No signing secrets yet: test build only, nothing is published."
+            export WK_PASS=$(openssl rand -hex 16); echo "TEST_ONLY=1" >> $GITHUB_ENV
+            keytool -genkeypair -keystore wk.jks -storepass $WK_PASS -keypass $WK_PASS -alias workout -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Test"
+          else
+            echo "$WK_KEY" | base64 -d > wk.jks
+          fi
           gradle -p build_android/android assembleRelease --no-daemon --stacktrace
           cp build_android/android/app/build/outputs/apk/release/app-release.apk workout.apk
           echo $GITHUB_RUN_NUMBER > version.txt
       - name: Publish workout.apk
+        if: env.TEST_ONLY != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
