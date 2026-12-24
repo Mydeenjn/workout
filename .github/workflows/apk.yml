@@ -1,0 +1,37 @@
+name: Android app
+on:
+  push:
+    paths: ['android.zip', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build the app
+        env:
+          WK_KEY: ${{ secrets.WK_KEYSTORE }}
+          WK_PASS: ${{ secrets.WK_KEYSTORE_PASS }}
+        run: |
+          unzip -q android.zip -d build_android
+          export WK_STORE=$PWD/wk.jks
+          # signing key: kept as a GitHub secret if you add one, so app updates install over the old app
+          if [ -z "$WK_KEY" ]; then echo "::error::Add the WK_KEYSTORE and WK_KEYSTORE_PASS secrets first, so every update installs over the old app."; exit 1; fi
+          echo "$WK_KEY" | base64 -d > wk.jks
+          gradle -p build_android/android assembleRelease --no-daemon --stacktrace
+          cp build_android/android/app/build/outputs/apk/release/app-release.apk workout.apk
+          echo $GITHUB_RUN_NUMBER > version.txt
+      - name: Publish workout.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload android workout.apk version.txt --clobber || gh release create android workout.apk version.txt --title "Workout Android app" --notes "Install this file on Android. It counts steps all day and sends the workout alerts." --latest
