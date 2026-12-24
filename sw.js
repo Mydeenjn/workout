@@ -1,6 +1,6 @@
 // Opens the app without internet. Own files: newest from the network first, saved copy if offline.
-const C='workout-v12',SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
-const OWN=['./','guide.js','memes.js','config.js','manifest.json','icon.svg','icon-192.png','icon-180.png'],LIB=['app','auth','firestore'].map(m=>SDK+m+'.js');
+const C='workout-v13',SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+const OWN=['./','guide.js','memes.js','config.js','manifest.json','icon.svg','icon-192.png','icon-180.png','wk_open.mp3','wk_soon.mp3','wk_shut.mp3'],LIB=['app','auth','firestore'].map(m=>SDK+m+'.js');
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all([...OWN.map(u=>fetch(u,{cache:'reload'}).then(r=>{if(!r.ok)throw 0;return c.put(u,r)})),...LIB.map(u=>c.add(u))])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='wk-photos').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const late=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(n,ms))]);
